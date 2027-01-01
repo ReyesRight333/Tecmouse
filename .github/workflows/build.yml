@@ -1,0 +1,18 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  wps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone https://github.com/wiiu-env/WiiUPluginSystem wups
+      - run: |
+          docker run --rm -v "$PWD":/p -w /p ghcr.io/wiiu-env/devkitppc:latest sh -c "
+          make -C wups && make -C wups install &&
+          cd wups/plugins/example_plugin_cpp &&
+          rm src/*.cpp && cp /p/main.cpp src/ &&
+          make && cp *.wps /p/tecmouse.wps"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tecmouse
+          path: tecmouse.wps
