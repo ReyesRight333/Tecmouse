@@ -16,3 +16,16 @@ jobs:
         with:
           name: tecmouse
           path: tecmouse.wps
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir src && cp app.cpp src/
+          printf '%s\n' 'cmake_minimum_required(VERSION 3.13)' 'project(editor CXX)' 'add_executable(editor app.cpp)' 'wut_create_rpx(editor)' 'wut_create_wuhb(editor NAME "TecMouse" SHORT_NAME "TecMouse" AUTHOR "usuario")' > src/CMakeLists.txt
+          docker run --rm -v "$PWD":/p -w /p devkitpro/devkitppc:latest sh -c '
+          /opt/devkitpro/portlibs/wiiu/bin/powerpc-eabi-cmake -S src -B out && cmake --build out'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: editor
+          path: out/editor.wuhb
